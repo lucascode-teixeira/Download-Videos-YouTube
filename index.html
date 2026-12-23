@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Download de Vídeos do YouTube — Baixar Vídeo, Áudio e Legendas</title>
+<meta name="description" content="Cole o link de um vídeo do YouTube e baixe o vídeo, o áudio, as legendas ou a miniatura. Grátis, direto do navegador, sem instalar nada.">
+<style>
+  :root{
+    --azul:#007bff; --azul-escuro:#0056b3; --azul-claro:#e8f3ff;
+    --texto:#212529; --cinza:#6c757d; --borda:#dee2e6; --fundo:#f4f6f8;
+    --verde:#28a745; --vermelho:#dc3545; --amarelo:#fff3cd; --amarelo-borda:#ffe08a;
+    --raio:10px; --sombra:0 4px 24px rgba(0,0,0,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:var(--texto);line-height:1.55;
+    background:
+      repeating-linear-gradient(45deg,rgba(0,123,255,.035) 0 2px,transparent 2px 14px),
+      var(--fundo);
+    min-height:100vh;
+  }
+  header{background:var(--azul);color:#fff;box-shadow:0 2px 10px rgba(0,86,179,.35)}
+  .barra{max-width:1080px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.25rem;letter-spacing:-.02em}
+  .logo .play{background:#fff;color:var(--azul);width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-size:1rem}
+  .barra nav{margin-left:auto;display:flex;gap:18px;font-size:.95rem}
+  .barra nav a{color:#dceeff;text-decoration:none}
+  .barra nav a:hover{color:#fff;text-decoration:underline}
+  main{max-width:1080px;margin:0 auto;padding:36px 20px 60px}
+  .hero{text-align:center;margin-bottom:28px}
+  .hero h1{font-size:clamp(1.7rem,4vw,2.6rem);letter-spacing:-.03em;line-height:1.15}
+  .hero h1 span{color:var(--azul)}
+  .hero p{color:var(--cinza);max-width:640px;margin:12px auto 0;font-size:1.05rem}
+  .cartao{background:#fff;border:1px solid var(--borda);border-radius:var(--raio);box-shadow:var(--sombra);padding:26px}
+  .form-url{display:flex;gap:10px;flex-wrap:wrap}
+  .form-url input{
+    flex:1 1 420px;padding:15px 16px;font-size:1rem;border:2px solid var(--borda);
+    border-radius:8px;outline:none;transition:border-color .15s;
+  }
+  .form-url input:focus{border-color:var(--azul)}
+  .btn-baixar{
+    background:var(--azul);color:#fff;border:none;cursor:pointer;
+    padding:15px 38px;font-size:1.05rem;font-weight:700;letter-spacing:.06em;
+    border-radius:8px;transition:background .15s,transform .05s;
+  }
+  .btn-baixar:hover{background:var(--azul-escuro)}
+  .btn-baixar:active{transform:scale(.98)}
+  .btn-baixar:disabled{background:#9ecbff;cursor:wait}
+  .dica{color:var(--cinza);font-size:.88rem;margin-top:10px;text-align:center}
+  .status{margin-top:16px;display:none;padding:13px 16px;border-radius:8px;font-size:.95rem}
+  .status.info{display:block;background:var(--azul-claro);border:1px solid #b6d9ff}
+  .status.erro{display:block;background:#fdecea;border:1px solid #f5c2c0;color:#842029}
+  .status.aviso{display:block;background:var(--amarelo);border:1px solid var(--amarelo-borda)}
+  .girando{display:inline-block;width:15px;height:15px;border:2px solid #b6d9ff;border-top-color:var(--azul);
+    border-radius:50%;animation:girar .7s linear infinite;vertical-align:-2px;margin-right:8px}
+  @keyframes girar{to{transform:rotate(360deg)}}
+  #resultado{display:none;margin-top:22px}
+  .video-info{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+  .video-info img{width:280px;max-width:100%;border-radius:8px;border:1px solid var(--borda)}
+  .video-info h2{font-size:1.2rem;letter-spacing:-.01em;margin-bottom:6px}
+  .video-info .meta{color:var(--cinza);font-size:.92rem}
+  .video-info .meta a{color:var(--azul);text-decoration:none}
+  .grupo{margin-top:22px}
+  .grupo h3{font-size:1rem;text-transform:uppercase;letter-spacing:.07em;color:var(--azul-escuro);
+    border-bottom:2px solid var(--azul-claro);padding-bottom:6px;margin-bottom:12px}
+  .grupo .nota{font-size:.88rem;color:var(--cinza);margin:-4px 0 12px}
+  table{width:100%;border-collapse:collapse;font-size:.95rem}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #eef1f4;vertical-align:middle}
+  th{color:var(--cinza);font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.05em}
+  .tag{display:inline-block;background:var(--azul-claro);color:var(--azul-escuro);border-radius:20px;
+    padding:1px 10px;font-size:.78rem;font-weight:600}
+  .tag.sem-audio{background:var(--amarelo);color:#664d03}
+  .tag.com-audio{background:#d3f2dc;color:#0f5132}
+  a.btn-dl,button.btn-dl{
+    display:inline-block;background:var(--verde);color:#fff;text-decoration:none;border:none;cursor:pointer;
+    padding:8px 18px;border-radius:6px;font-weight:600;font-size:.9rem;white-space:nowrap;
+  }
+  a.btn-dl:hover,button.btn-dl:hover{background:#1e7e34}
+  .recursos{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:34px}
+  .recurso{background:#fff;border:1px solid var(--borda);border-radius:var(--raio);padding:22px;box-shadow:var(--sombra)}
+  .recurso .icone{font-size:1.7rem;margin-bottom:10px}
+  .recurso h3{font-size:1.05rem;margin-bottom:6px}
+  .recurso p{color:var(--cinza);font-size:.93rem}
+  .secao{background:#fff;border:1px solid var(--borda);border-radius:var(--raio);box-shadow:var(--sombra);
+    padding:28px;margin-top:22px}
+  .secao h2{font-size:1.35rem;letter-spacing:-.02em;margin-bottom:14px}
+  .secao p,.secao li{color:#343a40;font-size:.98rem}
+  .secao ol,.secao ul{padding-left:22px;margin:8px 0}
+  .secao li{margin:6px 0}
+  #historico{display:none}
+  .hist-item{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #eef1f4;font-size:.93rem;flex-wrap:wrap}
+  .hist-item img{width:72px;border-radius:5px}
+  .hist-item .quando{color:var(--cinza);font-size:.82rem}
+  .hist-item button{background:none;border:1px solid var(--borda);border-radius:6px;padding:5px 12px;cursor:pointer}
+  .hist-item button:hover{border-color:var(--azul);color:var(--azul)}
+  footer{text-align:center;color:var(--cinza);font-size:.87rem;padding:26px 20px 40px;max-width:820px;margin:0 auto}
+  @media(max-width:640px){
+    .btn-baixar{width:100%}
+    .video-info img{width:100%}
+    th:nth-child(3),td:nth-child(3){display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="barra">
+    <div class="logo"><span class="play">▶</span> BaixaVídeo <span style="font-weight:400;opacity:.85">YouTube</span></div>
+    <nav>
+      <a href="#baixar">Baixar</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#limitacoes">Limitações</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Download de Vídeos do <span>YouTube</span></h1>
+    <p>Cole o link do vídeo e baixe em MP4 ou WebM, só o áudio, as legendas ou a miniatura — grátis, direto do navegador, sem instalar nada e sem cadastro.</p>
+  </section>
+
+  <section class="cartao" id="baixar">
+    <form class="form-url" id="form">
+      <input type="url" id="url" placeholder="Cole aqui o link do vídeo do YouTube…" autocomplete="off" spellcheck="false">
+      <button type="submit" class="btn-baixar" id="btn">BAIXAR</button>
+    </form>
+    <p class="dica">Aceita links <strong>youtube.com/watch</strong>, <strong>youtu.be</strong> e <strong>Shorts</strong>. Use apenas para vídeos seus ou com permissão do autor.</p>
+    <div class="status" id="status" role="status"></div>
+
+    <div id="resultado">
+      <div class="video-info">
+        <img id="thumb" alt="Miniatura do vídeo">
+        <div style="flex:1;min-width:240px">
+          <h2 id="titulo"></h2>
+          <p class="meta" id="meta"></p>
+        </div>
+      </div>
+      <div id="grupos"></div>
+    </div>
+  </section>
+
+  <section class="secao" id="historico">
+    <h2>Histórico neste navegador</h2>
+    <div id="hist-lista"></div>
+    <p style="margin-top:12px"><button id="hist-limpar" style="background:none;border:1px solid var(--borda);border-radius:6px;padding:6px 14px;cursor:pointer">Limpar histórico</button></p>
+  </section>
+
+  <section class="recursos">
+    <div class="recurso"><div class="icone">🎬</div><h3>Vídeo em várias qualidades</h3>
+      <p>De 144p até a maior resolução disponível do vídeo, em MP4 (H.264) ou WebM (VP9), com o tamanho do arquivo antes de baixar.</p></div>
+    <div class="recurso"><div class="icone">🎵</div><h3>Só o áudio</h3>
+      <p>Baixe apenas a faixa de áudio em M4A ou WebM (Opus), ideal para músicas, podcasts e aulas.</p></div>
+    <div class="recurso"><div class="icone">💬</div><h3>Legendas</h3>
+      <p>Legendas disponíveis no vídeo em VTT, convertidas na hora para SRT ou texto puro (TXT).</p></div>
+    <div class="recurso"><div class="icone">🖼️</div><h3>Miniatura</h3>
+      <p>Baixe a imagem de capa do vídeo na maior resolução disponível.</p></div>
+  </section>
+
+  <section class="secao" id="como-funciona">
+    <h2>Como baixar um vídeo do YouTube</h2>
+    <ol>
+      <li>Copie o link do vídeo no YouTube (barra de endereço, botão Compartilhar ou link de Shorts).</li>
+      <li>Cole o link no campo acima e clique em <strong>BAIXAR</strong>.</li>
+      <li>Escolha a qualidade/formato na lista e clique em <strong>Download</strong>.</li>
+      <li>O arquivo abre direto da fonte: se o navegador começar a reproduzir em vez de baixar, clique com o botão direito no vídeo (ou no botão) e escolha <em>“Salvar vídeo como…”</em>.</li>
+    </ol>
+    <p style="margin-top:10px">Esta página é 100% estática (GitHub Pages): não há servidor nosso no meio. A lista de formatos é resolvida no seu navegador por meio de instâncias públicas do <a href="https://invidious.io" target="_blank" rel="noopener">Invidious</a>, e os arquivos vêm direto dos servidores do YouTube.</p>
+  </section>
+
+  <section class="secao" id="limitacoes">
+    <h2>Limitações desta versão</h2>
+    <ul>
+      <li><strong>Vídeo e áudio vêm separados:</strong> o YouTube entrega as qualidades altas em faixas separadas e, sem um servidor para juntar as duas, os arquivos de vídeo listados <strong>não têm som</strong> — baixe também o áudio, ou use um formato marcado <em>“com áudio”</em> quando ele existir. Para MP4 já com áudio em qualquer qualidade, use a versão completa no espaço do Muse.</li>
+      <li><strong>Links diretos:</strong> o download abre o arquivo na fonte; alguns navegadores reproduzem em vez de salvar (use “Salvar vídeo como…”).</li>
+      <li><strong>Dependência de instâncias públicas:</strong> se a instância usada estiver fora do ar ou o vídeo for privado, com restrição de idade ou uma live em andamento, a busca pode falhar. A página tenta outras instâncias automaticamente.</li>
+      <li><strong>Sem limite de tamanho imposto aqui</strong>, mas arquivos muito grandes (4K) podem demorar e falhar conforme a sua conexão.</li>
+      <li>O histórico fica salvo só neste navegador (localStorage) e guarda apenas título e link, não os arquivos.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  Ferramenta para uso pessoal. Baixe apenas conteúdo próprio ou com autorização do detentor dos direitos, respeitando os Termos de Serviço do YouTube e a legislação de direitos autorais.
+</footer>
+
+<script>
+"use strict";
+/* ---------- utilidades ---------- */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function fmtBytes(n){
+  n = Number(n); if(!n || !isFinite(n)) return "—";
+  const u = ["B","KB","MB","GB"]; let i = 0;
+  while(n >= 1024 && i < u.length - 1){ n /= 1024; i++; }
+  return n.toFixed(n >= 100 ? 0 : 1).replace(".", ",") + " " + u[i];
+}
+function fmtDur(s){
+  s = Number(s) || 0; const h = Math.floor(s/3600), m = Math.floor(s%3600/60), seg = s%60;
+  return (h ? h + ":" + String(m).padStart(2,"0") : m) + ":" + String(seg).padStart(2,"0");
+}
+function extrairId(texto){
+  texto = (texto || "").trim();
+  if(/^[A-Za-z0-9_-]{11}$/.test(texto)) return texto;
+  try{
+    const u = new URL(texto.startsWith("http") ? texto : "https://" + texto);
+    const host = u.hostname.replace(/^(www\.|m\.|music\.)/, "");
+    if(host === "youtu.be") return u.pathname.split("/")[1] || null;
+    if(host.endsWith("youtube.com") || host.endsWith("youtube-nocookie.com")){
+      if(u.searchParams.get("v")) return u.searchParams.get("v");
+      const m = u.pathname.match(/\/(shorts|embed|live|v)\/([A-Za-z0-9_-]{11})/);
+      if(m) return m[2];
+    }
+  }catch(e){ /* não é URL */ }
+  const m = texto.match(/[A-Za-z0-9_-]{11}/);
+  return m ? m[0] : null;
+}
+function nomeArquivo(titulo, ext){
+  const base = (titulo || "video").replace(/[\\/:*?"<>|]/g, "").trim().slice(0, 80) || "video";
+  return base + "." + ext;
+}
+function baixarBlob(blob, nome){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+/* ---------- instâncias Invidious (descoberta + fallback) ---------- */
+const FALLBACK = ["https://yt.chocolatemoo53.com"];
+async function descobrirInstancias(){
+  try{
+    const r = await fetch("https://api.invidious.io/instances.json?sort_by=type,users",
+      {signal: AbortSignal.timeout(8000)});
+    const lista = await r.json();
+    const boas = lista
+      .filter(([, d]) => d && d.type === "https" && d.api === true && d.cors === true)
+      .map(([, d]) => d.uri.replace(/\/$/, ""));
+    return [...new Set([...boas, ...FALLBACK])];
+  }catch(e){
+    return FALLBACK;
+  }
+}
+async function buscarVideo(id){
+  const instancias = await descobrirInstancias();
+  let ultimoErro = null;
+  for(const base of instancias){
+    try{
+      const r = await fetch(base + "/api/v1/videos/" + encodeURIComponent(id),
+        {signal: AbortSignal.timeout(20000)});
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      const dados = await r.json();
+      if(dados && dados.error) throw new Error(dados.error);
+      if(!dados || !dados.title) throw new Error("resposta vazia");
+      return {dados, base};
+    }catch(e){ ultimoErro = e; }
+  }
+  throw ultimoErro || new Error("nenhuma instância respondeu");
+}
+
+/* ---------- organização dos formatos ---------- */
+function codecDe(f){
+  const t = f.type || "";
+  if(t.includes("avc1")) return "H.264";
+  if(t.includes("vp9") || t.includes("vp09")) return "VP9";
+  if(t.includes("av01")) return "AV1";
+  if(t.includes("mp4a")) return "AAC";
+  if(t.includes("opus")) return "Opus";
+  return "";
+}
+function alturaDe(rotulo){
+  const m = String(rotulo || "").match(/(\d+)p/);
+  return m ? Number(m[1]) : 0;
+}
+function organizar(dados){
+  // progressivos (vídeo+áudio juntos), quando existirem
+  const progressivos = (dados.formatStreams || [])
+    .filter(f => f.url)
+    .map(f => ({rotulo: f.qualityLabel || f.resolution || "Vídeo", container: f.container || "mp4",
+                codec: codecDe(f), tamanho: f.clen || f.size, url: f.url, comAudio: true}))
+    .sort((a, b) => alturaDe(b.rotulo) - alturaDe(a.rotulo));
+
+  const adapt = dados.adaptiveFormats || [];
+  // vídeo adaptativo: 1 por qualidade+container, preferindo H.264/VP9
+  const mapaVideo = new Map();
+  for(const f of adapt){
+    if(!(f.type || "").startsWith("video/") || !f.url) continue;
+    const rotulo = f.qualityLabel || f.resolution;
+    if(!rotulo) continue;
+    const container = f.container || (f.type.includes("webm") ? "webm" : "mp4");
+    const chave = rotulo + "|" + container;
+    const atual = mapaVideo.get(chave);
+    const pref = (x) => (codecDe(x) === "H.264" || codecDe(x) === "VP9") ? 1 : 0;
+    if(!atual || pref(f) > pref(atual._f)){
+      mapaVideo.set(chave, {_f: f, rotulo, container, codec: codecDe(f),
+        tamanho: f.clen || f.size, url: f.url, comAudio: false});
+    }
+  }
+  const videos = [...mapaVideo.values()]
+    .sort((a, b) => alturaDe(b.rotulo) - alturaDe(a.rotulo) || a.container.localeCompare(b.container));
+
+  // áudio adaptativo: melhor por container
+  const mapaAudio = new Map();
+  for(const f of adapt){
+    if(!(f.type || "").startsWith("audio/") || !f.url) continue;
+    const container = f.container || (f.type.includes("webm") ? "webm" : "m4a");
+    const bitrate = Number(f.bitrate) || 0;
+    const atual = mapaAudio.get(container);
+    if(!atual || bitrate > atual.bitrate){
+      mapaAudio.set(container, {rotulo: "Áudio " + container.toUpperCase(), container,
+        codec: codecDe(f), bitrate, tamanho: f.clen || f.size, url: f.url, comAudio: true});
+    }
+  }
+  const audios = [...mapaAudio.values()].sort((a, b) => b.bitrate - a.bitrate);
+  return {progressivos, videos, audios};
+}
+
+/* ---------- legendas: VTT -> SRT / TXT ---------- */
+function vttParaSrt(vtt){
+  return vtt.replace(/^WEBVTT.*\n/, "")
+            .replace(/^(Kind|Language):.*\n/gm, "")
+            .replace(/(\d{2}:\d{2}:\d{2})\.(\d{3})/g, "$1,$2")
+            .replace(/^\s+/, "");
+}
+function vttParaTxt(vtt){
+  return vtt.split(/\n\s*\n/)
+    .map(bloco => bloco.split("\n").filter(l =>
+      l && !l.startsWith("WEBVTT") && !l.includes("-->") && !/^\d+$/.test(l.trim()) &&
+      !l.startsWith("Kind:") && !l.startsWith("Language:")))
+    .flat().join("\n").replace(/<[^>]+>/g, "").trim() + "\n";
+}
+
+/* ---------- histórico local ---------- */
+const CHAVE_HIST = "baixavideo-historico";
+function lerHistorico(){ try{ return JSON.parse(localStorage.getItem(CHAVE_HIST)) || []; }catch(e){ return []; } }
+function salvarHistorico(item){
+  const hist = [item, ...lerHistorico().filter(h => h.id !== item.id)].slice(0, 20);
+  try{ localStorage.setItem(CHAVE_HIST, JSON.stringify(hist)); }catch(e){}
+  renderHistorico();
+}
+function renderHistorico(){
+  const hist = lerHistorico();
+  $("#historico").style.display = hist.length ? "block" : "none";
+  $("#hist-lista").innerHTML = hist.map(h =>
+    '<div class="hist-item">' +
+      (h.thumb ? '<img src="' + esc(h.thumb) + '" alt="">' : "") +
+      '<div style="flex:1;min-width:200px"><strong>' + esc(h.titulo) + '</strong><br>' +
+      '<span class="quando">' + esc(new Date(h.quando).toLocaleString("pt-BR")) + "</span></div>" +
+      '<button data-reabrir="' + esc(h.url) + '">Buscar de novo</button>' +
+    "</div>").join("");
+  document.querySelectorAll("[data-reabrir]").forEach(b => b.addEventListener("click", () => {
+    $("#url").value = b.dataset.reabrir;
+    $("#form").requestSubmit();
+    window.scrollTo({top: 0, behavior: "smooth"});
+  }));
+}
+$("#hist-limpar").addEventListener("click", () => {
+  try{ localStorage.removeItem(CHAVE_HIST); }catch(e){}
+  renderHistorico();
+});
+
+/* ---------- interface ---------- */
+function mostrarStatus(tipo, html){
+  const el = $("#status");
+  el.className = "status " + tipo;
+  el.innerHTML = html;
+}
+function esconderStatus(){ $("#status").className = "status"; $("#status").innerHTML = ""; }
+
+function tabelaFormatos(itens, titulo){
+  if(!itens.length) return "";
+  const linhas = itens.map(f =>
+    "<tr><td><strong>" + esc(f.rotulo) + "</strong> " +
+      (f.comAudio ? '<span class="tag com-audio">com áudio</span>' : '<span class="tag sem-audio">sem áudio</span>') +
+    "</td><td>" + esc((f.container || "").toUpperCase()) + (f.codec ? " · " + esc(f.codec) : "") +
+      (f.bitrate ? " · " + Math.round(f.bitrate / 1000) + " kbps" : "") + "</td>" +
+    "<td>" + fmtBytes(f.tamanho) + "</td>" +
+    '<td style="text-align:right"><a class="btn-dl" href="' + esc(f.url) + '" target="_blank" rel="noopener" download>Download</a></td></tr>'
+  ).join("");
+  return '<div class="grupo"><h3>' + esc(titulo) + "</h3>" +
+    "<table><thead><tr><th>Qualidade</th><th>Formato</th><th>Tamanho</th><th></th></tr></thead>" +
+    "<tbody>" + linhas + "</tbody></table></div>";
+}
+
+let videoAtual = null; // {dados, base, id}
+
+function renderResultado(dados, base, id){
+  videoAtual = {dados, base, id};
+  const thumbs = dados.videoThumbnails || [];
+  const thumb = thumbs.find(t => t.quality === "maxres") || thumbs[0];
+  $("#thumb").src = thumb ? thumb.url : "";
+  $("#thumb").style.display = thumb ? "block" : "none";
+  $("#titulo").textContent = dados.title || "Vídeo";
+  $("#meta").innerHTML =
+    (dados.author ? esc(dados.author) + " · " : "") +
+    (dados.lengthSeconds ? fmtDur(dados.lengthSeconds) + " · " : "") +
+    '<a href="https://www.youtube.com/watch?v=' + esc(id) + '" target="_blank" rel="noopener">ver no YouTube</a>';
+
+  const {progressivos, videos, audios} = organizar(dados);
+  let html = "";
+  if(progressivos.length){
+    html += tabelaFormatos(progressivos, "Vídeo com áudio (pronto para baixar)");
+  }
+  if(videos.length){
+    html += '<div class="grupo"><h3>Vídeo (sem áudio)</h3>' +
+      '<p class="nota">O YouTube entrega estas qualidades em faixa separada do som. Baixe também o áudio abaixo, ou use um formato “com áudio” quando houver.</p></div>' +
+      tabelaFormatos(videos, "Qualidades de vídeo").replace(/<h3>.*?<\/h3>/, "");
+  }
+  html += tabelaFormatos(audios, "Áudio");
+
+  const legendas = dados.captions || [];
+  if(legendas.length){
+    const linhas = legendas.map((c, i) =>
+      "<tr><td><strong>" + esc(c.label || c.language_code || "Legenda") + "</strong></td>" +
+      "<td>VTT · SRT · TXT</td><td>—</td>" +
+      '<td style="text-align:right;white-space:nowrap">' +
+        '<button class="btn-dl" data-legenda="' + i + '" data-formato="vtt">VTT</button> ' +
+        '<button class="btn-dl" data-legenda="' + i + '" data-formato="srt">SRT</button> ' +
+        '<button class="btn-dl" data-legenda="' + i + '" data-formato="txt">TXT</button>' +
+      "</td></tr>").join("");
+    html += '<div class="grupo"><h3>Legendas</h3><table><thead><tr><th>Idioma</th><th>Formatos</th><th></th><th></th></tr></thead><tbody>' +
+      linhas + "</tbody></table></div>";
+  }
+
+  if(thumb){
+    html += '<div class="grupo"><h3>Miniatura</h3><table><tbody><tr>' +
+      "<td><strong>Capa do vídeo</strong> " + (thumb.width ? '<span class="tag">' + thumb.width + "×" + thumb.height + "</span>" : "") + "</td>" +
+      "<td>JPG</td><td>—</td>" +
+      '<td style="text-align:right"><button class="btn-dl" id="btn-thumb">Download</button></td>' +
+      "</tr></tbody></table></div>";
+  }
+
+  if(!progressivos.length && !videos.length && !audios.length){
+    html = '<div class="grupo"><p class="nota">Nenhum formato de download foi retornado para este vídeo (pode ser live, privado ou com restrição).</p></div>';
+  }
+  $("#grupos").innerHTML = html;
+  $("#resultado").style.display = "block";
+
+  document.querySelectorAll("[data-legenda]").forEach(btn =>
+    btn.addEventListener("click", () => baixarLegenda(Number(btn.dataset.legenda), btn.dataset.formato)));
+  const btnThumb = $("#btn-thumb");
+  if(btnThumb) btnThumb.addEventListener("click", baixarMiniatura);
+
+  salvarHistorico({id, titulo: dados.title || id, thumb: thumb ? thumb.url : "",
+    url: "https://www.youtube.com/watch?v=" + id, quando: Date.now()});
+}
+
+async function baixarLegenda(indice, formato){
+  if(!videoAtual) return;
+  const {dados, base} = videoAtual;
+  const legenda = (dados.captions || [])[indice];
+  if(!legenda) return;
+  try{
+    mostrarStatus("info", '<span class="girando"></span>Preparando legenda…');
+    const url = legenda.url.startsWith("http") ? legenda.url : base + legenda.url;
+    const r = await fetch(url, {signal: AbortSignal.timeout(20000)});
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    const vtt = await r.text();
+    const conteudo = formato === "srt" ? vttParaSrt(vtt) : formato === "txt" ? vttParaTxt(vtt) : vtt;
+    baixarBlob(new Blob([conteudo], {type: "text/plain;charset=utf-8"}),
+      nomeArquivo(dados.title + " - " + (legenda.label || "legenda"), formato));
+    esconderStatus();
+  }catch(e){
+    mostrarStatus("erro", "Não consegui baixar essa legenda agora (" + esc(e.message) + "). Tente de novo em alguns instantes.");
+  }
+}
+
+async function baixarMiniatura(){
+  if(!videoAtual) return;
+  const thumbs = videoAtual.dados.videoThumbnails || [];
+  const thumb = thumbs.find(t => t.quality === "maxres") || thumbs[0];
+  if(!thumb) return;
+  try{
+    const r = await fetch(thumb.url, {signal: AbortSignal.timeout(20000)});
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    baixarBlob(await r.blob(), nomeArquivo(videoAtual.dados.title + " - miniatura", "jpg"));
+  }catch(e){
+    window.open(thumb.url, "_blank", "noopener");
+  }
+}
+
+$("#form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const id = extrairId($("#url").value);
+  if(!id){
+    mostrarStatus("erro", "Não reconheci esse link. Cole um link válido do YouTube (watch, youtu.be ou Shorts).");
+    return;
+  }
+  const btn = $("#btn");
+  btn.disabled = true; btn.textContent = "BUSCANDO…";
+  $("#resultado").style.display = "none";
+  mostrarStatus("info", '<span class="girando"></span>Buscando os formatos do vídeo…');
+  try{
+    const {dados, base} = await buscarVideo(id);
+    if(dados.liveNow){
+      mostrarStatus("aviso", "Este vídeo é uma <strong>live em andamento</strong> — o download só fica disponível depois que ela terminar.");
+      return;
+    }
+    esconderStatus();
+    renderResultado(dados, base, id);
+  }catch(e){
+    mostrarStatus("erro",
+      "Não consegui buscar este vídeo agora. Ele pode ser privado, ter restrição de idade, ou as instâncias públicas estão fora do ar. " +
+      "Tente novamente em alguns minutos. <em>(" + esc(e.message || e) + ")</em>");
+  }finally{
+    btn.disabled = false; btn.textContent = "BAIXAR";
+  }
+});
+
+renderHistorico();
+</script>
+</body>
+</html>
