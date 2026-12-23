@@ -20,7 +20,7 @@ ela junta vídeo+áudio num MP4 único e impõe limite de 150 MB por arquivo.
    Source **Deploy from a branch**, Branch **`main`**, pasta **`/ (root)`**, salvar.
 3. O site fica em `https://<usuario>.github.io/<repositorio>/`.
 
-Não há build: é um único `index.html` com CSS e JavaScript embutidos.
+Não há build: `index.html`, `styles.css` e `app.js` são servidos diretamente pelo GitHub Pages.
 
 ## Como funciona
 
@@ -137,3 +137,12 @@ Sem servidor, tudo roda no navegador do visitante:
 Baixe apenas conteúdo próprio ou com autorização do detentor dos direitos,
 respeitando os Termos de Serviço do YouTube e a legislação de direitos
 autorais.
+
+## Estrutura dos arquivos
+
+- `index.html` contém a estrutura semântica e o conteúdo da página.
+- `styles.css` contém a apresentação visual e os estilos responsivos.
+- `app.js` contém a interatividade e a lógica executada no navegador.
+
+Os arquivos CSS e JavaScript são carregados por caminhos relativos, compatíveis com publicação na raiz do GitHub Pages.
+
