@@ -346,6 +346,17 @@ function renderResultado(dados, base, id){
   const {progressivos, videos, audios} = organizar(dados);
   const pares = paresParaJuntar(dados);
   videoAtual.pares = pares.opcoes;
+  const seletorManual = $("#sel-juntar-manual");
+  const botaoAutomatico = $("#btn-juntar-auto-manual");
+  if(seletorManual && botaoAutomatico){
+    seletorManual.innerHTML = pares.opcoes.length
+      ? pares.opcoes.map((p, i) => '<option value="' + i + '">' + esc(p.rotulo) + " MP4" +
+        (p.codec ? " (" + esc(p.codec) + ")" : "") + " + áudio " +
+        (pares.audio.container || "m4a").toUpperCase() + (p.tamanho ? " · ~" + fmtBytes(p.tamanho) : "") + "</option>").join("")
+      : "<option>Este vídeo não oferece um par de faixas compatível</option>";
+    seletorManual.disabled = !pares.opcoes.length;
+    botaoAutomatico.disabled = !pares.opcoes.length;
+  }
   let html = "";
   if(pares.opcoes.length){
     const opcoesHtml = pares.opcoes.map((p, i) =>
@@ -442,37 +453,40 @@ async function baixarMiniatura(){
   }
 }
 
-async function baixarJunto(){
+async function baixarJunto(event){
   if(!videoAtual || !videoAtual.pares) return;
-  const par = videoAtual.pares[Number($("#sel-juntar").value)] || videoAtual.pares[0];
+  const origemManual = event && event.currentTarget && event.currentTarget.id === "btn-juntar-auto-manual";
+  const seletor = origemManual ? $("#sel-juntar-manual") : $("#sel-juntar");
+  const par = videoAtual.pares[Number(seletor && seletor.value)] || videoAtual.pares[0];
   if(!par) return;
   if(par.tamanho && par.tamanho > LIMITE_JUNTAR){
     mostrarStatus("aviso", "Esse par soma ~" + fmtBytes(par.tamanho) + ", acima do limite seguro de ~500 MB para juntar no navegador (memória). Escolha uma qualidade menor, ou baixe as faixas separadas.");
     return;
   }
-  const btn = $("#btn-juntar-auto");
+  const btn = origemManual ? $("#btn-juntar-auto-manual") : $("#btn-juntar-auto");
+  const prefixo = origemManual ? "auto-manual" : "auto";
   btn.disabled = true;
   try{
     const totalV = Number(par.video.clen) || 0, totalA = Number(par.audio.clen) || 0;
     const total = totalV + totalA;
-    mostrarProgresso("auto", "Baixando a faixa de vídeo…", 0);
+    mostrarProgresso(prefixo, "Baixando a faixa de vídeo…", 0);
     const videoBytes = await baixarFaixa(urlProxy(videoAtual.base, par.video.url), totalV,
-      (recebido, tot) => mostrarProgresso("auto",
+      (recebido, tot) => mostrarProgresso(prefixo,
         "Baixando vídeo… " + fmtBytes(recebido) + (tot ? " de " + fmtBytes(tot) : ""),
         total ? recebido / total * 0.8 : null));
-    mostrarProgresso("auto", "Baixando a faixa de áudio…", total ? totalV / total * 0.8 : null);
+    mostrarProgresso(prefixo, "Baixando a faixa de áudio…", total ? totalV / total * 0.8 : null);
     const audioBytes = await baixarFaixa(urlProxy(videoAtual.base, par.audio.url), totalA,
-      (recebido, tot) => mostrarProgresso("auto",
+      (recebido, tot) => mostrarProgresso(prefixo,
         "Baixando áudio… " + fmtBytes(recebido) + (tot ? " de " + fmtBytes(tot) : ""),
         total ? (totalV + recebido) / total * 0.8 : null));
     const {blob, ext} = await juntarFaixas(videoBytes, "mp4", audioBytes,
       par.audio.container || "m4a",
-      (texto, fracao) => mostrarProgresso("auto", texto, fracao == null ? 0.85 : 0.8 + fracao * 0.2));
+      (texto, fracao) => mostrarProgresso(prefixo, texto, fracao == null ? 0.85 : 0.8 + fracao * 0.2));
     baixarBlob(blob, nomeArquivo(videoAtual.dados.title + " (" + par.rotulo + " com áudio)", ext));
-    mostrarProgresso("auto", "Pronto! MP4 com som baixado (" + fmtBytes(blob.size) + ").", 1);
+    mostrarProgresso(prefixo, "Pronto! MP4 com som baixado (" + fmtBytes(blob.size) + ").", 1);
     esconderStatus();
   }catch(e){
-    esconderProgresso("auto");
+    esconderProgresso(prefixo);
     mostrarStatus("erro",
       "Não consegui baixar e juntar as faixas agora (" + esc(e.message || e) + "). " +
       "A instância pública pode estar fora do ar ou bloqueando o download. " +
@@ -494,7 +508,9 @@ function atualizarNomeArquivo(input, rotulo){
 }
 $("#arq-video").addEventListener("change", (e) => atualizarNomeArquivo(e.target, "#nome-video"));
 $("#arq-audio").addEventListener("change", (e) => atualizarNomeArquivo(e.target, "#nome-audio"));
-$("#btn-juntar-manual").addEventListener("click", async () => {
+$("#btn-juntar-manual").addEventListener("click", juntarArquivosManuais);
+$("#btn-juntar-auto-manual").addEventListener("click", baixarJunto);
+async function juntarArquivosManuais(){
   const arqVideo = $("#arq-video").files[0];
   const arqAudio = $("#arq-audio").files[0];
   const status = $("#status-manual");
@@ -529,7 +545,7 @@ $("#btn-juntar-manual").addEventListener("click", async () => {
   }finally{
     btn.disabled = false;
   }
-});
+}
 
 $("#form").addEventListener("submit", async (ev) => {
   ev.preventDefault();

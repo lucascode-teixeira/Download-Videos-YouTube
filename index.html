@@ -1,125 +1,160 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Download de Vídeos do YouTube — Baixar Vídeo, Áudio e Legendas</title>
-<meta name="description" content="Cole o link de um vídeo do YouTube e baixe o vídeo, o áudio, as legendas ou a miniatura. Grátis, direto do navegador, sem instalar nada.">
-<link rel="stylesheet" href="styles.css">
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download de Vídeos do YouTube — Baixar Vídeo, Áudio e Legendas</title>
+    <meta name="description" content="Cole o link de um vídeo do YouTube e baixe o vídeo, o áudio, as legendas ou a miniatura. Grátis, direto do navegador, sem instalar nada.">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
 
-<header>
-  <div class="barra">
-    <div class="logo"><span class="play">▶</span> BaixaVídeo <span class="logo-plataforma">YouTube</span></div>
-    <nav aria-label="Navegação principal">
-      <a href="#baixar">Baixar</a>
-      <a href="#juntar">Juntar áudio + vídeo</a>
-      <a href="#como-funciona">Como funciona</a>
-      <a href="#limitacoes">Limitações</a>
-    </nav>
-  </div>
-</header>
-
-<main>
-  <section class="hero">
-    <h1>Download de Vídeos do <span>YouTube</span></h1>
-    <p>Cole o link do vídeo e baixe em MP4 ou WebM, só o áudio, as legendas ou a miniatura — grátis, direto do navegador, sem instalar nada e sem cadastro.</p>
-  </section>
-
-  <section class="cartao" id="baixar">
-    <form class="form-url" id="form">
-      <label class="sr-only" for="url">Link do vídeo do YouTube</label>
-      <input type="url" id="url" required placeholder="Cole aqui o link do vídeo do YouTube…" autocomplete="off" spellcheck="false">
-      <button type="submit" class="btn-baixar" id="btn">BAIXAR</button>
-    </form>
-    <p class="dica">Aceita links <strong>youtube.com/watch</strong>, <strong>youtu.be</strong> e <strong>Shorts</strong>. Use apenas para vídeos seus ou com permissão do autor.</p>
-    <div class="status" id="status" role="status"></div>
-
-    <div id="resultado">
-      <div class="video-info">
-        <img id="thumb" alt="Miniatura do vídeo">
-        <div class="video-detalhes">
-          <h2 id="titulo"></h2>
-          <p class="meta" id="meta"></p>
+    <header>
+      <div class="barra">
+        <div class="logo">
+          <span class="play" aria-hidden="true">▶</span>
+          BaixaVídeo
+          <span class="logo-plataforma">YouTube</span>
         </div>
+        <nav aria-label="Navegação principal">
+          <a href="#baixar">Baixar</a>
+          <a href="#juntar">Juntar áudio + vídeo</a>
+          <a href="#como-funciona">Como funciona</a>
+          <a href="#limitacoes">Limitações</a>
+        </nav>
       </div>
-      <div id="grupos"></div>
-    </div>
-  </section>
+    </header>
 
-  <section class="secao" id="historico">
-    <h2>Histórico neste navegador</h2>
-    <div id="hist-lista"></div>
-    <p class="historico-acoes"><button id="hist-limpar" class="btn-secundario" type="button">Limpar histórico</button></p>
-  </section>
+    <main id="conteudo-principal">
+      <section class="hero" aria-labelledby="titulo-principal">
+        <h1 id="titulo-principal">Download de Vídeos do <span>YouTube</span></h1>
+        <p>Cole o link do vídeo e baixe em MP4 ou WebM, só o áudio, as legendas ou a miniatura — grátis, direto do navegador, sem instalar nada e sem cadastro.</p>
+      </section>
 
-  <section class="secao" id="juntar">
-    <h2>Juntar áudio com vídeo já baixados</h2>
-    <p>Baixou o vídeo (sem som) e o áudio separados? Selecione os dois arquivos aqui e a página junta os dois <strong>no seu navegador</strong>, sem enviar nada para servidor nenhum, gerando um único MP4 com som. Na primeira vez, o juntador (ffmpeg.wasm, ~32&nbsp;MB) é baixado de um CDN público e fica em cache.</p>
-    <div class="arquivos">
-      <div class="arquivo">
-        <label for="arq-video">🎬 Arquivo de vídeo (sem áudio)</label>
-        <input type="file" id="arq-video" accept="video/*,.mp4,.webm,.mkv,.mov">
-        <div class="nome" id="nome-video">Nenhum arquivo selecionado</div>
-      </div>
-      <div class="arquivo">
-        <label for="arq-audio">🎵 Arquivo de áudio</label>
-        <input type="file" id="arq-audio" accept="audio/*,.m4a,.webm,.mp3,.opus,.ogg,.wav">
-        <div class="nome" id="nome-audio">Nenhum arquivo selecionado</div>
-      </div>
-    </div>
-    <button class="btn-juntar" id="btn-juntar-manual" type="button">JUNTAR E BAIXAR MP4 COM SOM</button>
-    <div class="progresso" id="prog-manual"><div class="barra-prog"></div></div>
-    <div class="progresso-texto" id="prog-manual-texto"></div>
-    <div class="status" id="status-manual" role="status"></div>
-    <p class="nota-juncao">Funciona melhor com vídeo MP4 (H.264) + áudio M4A (AAC): a junção é instantânea, sem recodificar e sem perder qualidade. Vídeo WebM (VP9) + áudio Opus também é aceito — se o MP4 não aceitar as faixas como estão, só o áudio é convertido para AAC. Arquivos muito grandes (acima de ~500&nbsp;MB somados) podem estourar a memória do navegador.</p>
-  </section>
+      <section class="cartao" id="baixar" aria-label="Buscar vídeo">
+        <form class="form-url" id="form">
+          <label class="sr-only" for="url">Link do vídeo do YouTube</label>
+          <input type="url" id="url" name="url" required placeholder="Cole aqui o link do vídeo do YouTube…" autocomplete="off" spellcheck="false">
+          <button type="submit" class="btn-baixar" id="btn">BAIXAR</button>
+        </form>
+        <p class="dica">Aceita links <strong>youtube.com/watch</strong>, <strong>youtu.be</strong> e <strong>Shorts</strong>. Use apenas para vídeos seus ou com permissão do autor.</p>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
 
-  <section class="recursos" aria-label="Recursos disponíveis">
-    <div class="recurso"><div class="icone">🎬</div><h3>Vídeo em várias qualidades</h3>
-      <p>De 144p até a maior resolução disponível do vídeo, em MP4 (H.264) ou WebM (VP9), com o tamanho do arquivo antes de baixar.</p></div>
-    <div class="recurso"><div class="icone">🎵</div><h3>Só o áudio</h3>
-      <p>Baixe apenas a faixa de áudio em M4A ou WebM (Opus), ideal para músicas, podcasts e aulas.</p></div>
-    <div class="recurso"><div class="icone">💬</div><h3>Legendas</h3>
-      <p>Legendas disponíveis no vídeo em VTT, convertidas na hora para SRT ou texto puro (TXT).</p></div>
-    <div class="recurso"><div class="icone">🔀</div><h3>Juntar áudio + vídeo</h3>
-      <p>Baixe vídeo e áudio já juntados num MP4 com som, ou junte aqui os arquivos que você baixou separados — tudo no navegador, sem recodificar.</p></div>
-    <div class="recurso"><div class="icone">🖼️</div><h3>Miniatura</h3>
-      <p>Baixe a imagem de capa do vídeo na maior resolução disponível.</p></div>
-  </section>
+        <div id="resultado">
+          <div class="video-info">
+            <img id="thumb" alt="Miniatura do vídeo">
+            <div class="video-detalhes">
+              <h2 id="titulo"></h2>
+              <p class="meta" id="meta"></p>
+            </div>
+          </div>
+          <div id="grupos"></div>
+        </div>
+      </section>
 
-  <section class="secao" id="como-funciona">
-    <h2>Como baixar um vídeo do YouTube</h2>
-    <ol>
-      <li>Copie o link do vídeo no YouTube (barra de endereço, botão Compartilhar ou link de Shorts).</li>
-      <li>Cole o link no campo acima e clique em <strong>BAIXAR</strong>.</li>
-      <li>Escolha a qualidade/formato na lista e clique em <strong>Download</strong> — ou use <strong>“Baixar vídeo + áudio juntos”</strong> para receber um único MP4 já com som.</li>
-      <li>Se preferir baixar as faixas separadas, junte depois na seção <a href="#juntar">Juntar áudio com vídeo já baixados</a>: selecione os dois arquivos e a página monta o MP4 final no seu navegador.</li>
-      <li>O arquivo abre direto da fonte: se o navegador começar a reproduzir em vez de baixar, clique com o botão direito no vídeo (ou no botão) e escolha <em>“Salvar vídeo como…”</em>.</li>
-    </ol>
-    <p class="texto-explicativo">Esta página é 100% estática (GitHub Pages): não há servidor nosso no meio. A lista de formatos é resolvida no seu navegador por meio de instâncias públicas do <a href="https://invidious.io" target="_blank" rel="noopener">Invidious</a>, e os arquivos vêm direto dos servidores do YouTube.</p>
-  </section>
+      <section class="secao" id="historico" aria-labelledby="titulo-historico">
+        <h2 id="titulo-historico">Histórico neste navegador</h2>
+        <div id="hist-lista"></div>
+        <p class="historico-acoes">
+          <button id="hist-limpar" class="btn-secundario" type="button">Limpar histórico</button>
+        </p>
+      </section>
 
-  <section class="secao" id="limitacoes">
-    <h2>Limitações desta versão</h2>
-    <ul>
-      <li><strong>Vídeo e áudio vêm separados na fonte:</strong> o YouTube entrega as qualidades altas em faixas separadas, então os arquivos de vídeo listados <strong>não têm som</strong>. Para resolver, use o botão <strong>“Baixar vídeo + áudio juntos (MP4 com som)”</strong> — a página baixa as duas faixas e junta no seu navegador — ou baixe separado e junte na seção <a href="#juntar">Juntar áudio com vídeo já baixados</a>.</li>
-      <li><strong>Juntar consome memória e um download extra:</strong> na primeira junção, o navegador baixa o juntador ffmpeg.wasm (~32&nbsp;MB, fica em cache). As faixas ficam na memória durante a junção, então vídeos muito longos/em 4K (acima de ~500&nbsp;MB somados) podem falhar — nesses casos, escolha uma qualidade menor ou use a versão completa no espaço do Muse.</li>
-      <li><strong>Links diretos:</strong> o download avulso abre o arquivo na fonte; alguns navegadores reproduzem em vez de salvar (use “Salvar vídeo como…”). Já o botão de juntar baixa as faixas pela instância pública e entrega o MP4 final como arquivo.</li>
-      <li><strong>Dependência de instâncias públicas:</strong> se a instância usada estiver fora do ar ou o vídeo for privado, com restrição de idade ou uma live em andamento, a busca pode falhar. A página tenta outras instâncias automaticamente.</li>
-      <li><strong>Sem limite de tamanho imposto aqui</strong>, mas arquivos muito grandes (4K) podem demorar e falhar conforme a sua conexão.</li>
-      <li>O histórico fica salvo só neste navegador (localStorage) e guarda apenas título e link, não os arquivos.</li>
-    </ul>
-  </section>
-</main>
+      <section class="secao" id="juntar" aria-labelledby="titulo-juntar">
+        <h2 id="titulo-juntar">Juntar áudio com vídeo já baixados</h2>
+        <p>Depois de buscar um vídeo pelo campo acima, escolha aqui a resolução e baixe o vídeo com áudio já junto. A página baixa as faixas e monta o MP4 <strong>no seu navegador</strong>. Se já tiver as faixas separadas, também pode juntá-las abaixo. Na primeira vez, o juntador (ffmpeg.wasm, ~32&nbsp;MB) é baixado de um CDN público e fica em cache.</p>
 
-<footer>
-  Ferramenta para uso pessoal. Baixe apenas conteúdo próprio ou com autorização do detentor dos direitos, respeitando os Termos de Serviço do YouTube e a legislação de direitos autorais.
-</footer>
+        <div class="arquivos">
+          <div class="arquivo">
+            <label for="arq-video">🎬 Arquivo de vídeo (sem áudio)</label>
+            <input type="file" id="arq-video" accept="video/*,.mp4,.webm,.mkv,.mov">
+            <div class="nome" id="nome-video">Nenhum arquivo selecionado</div>
+          </div>
+          <div class="arquivo">
+            <label for="arq-audio">🎵 Arquivo de áudio</label>
+            <input type="file" id="arq-audio" accept="audio/*,.m4a,.webm,.mp3,.opus,.ogg,.wav">
+            <div class="nome" id="nome-audio">Nenhum arquivo selecionado</div>
+          </div>
+        </div>
 
-<script src="app.js" defer></script>
-</body>
+        <label class="sr-only" for="sel-juntar-manual">Escolha a resolução do vídeo</label>
+        <select id="sel-juntar-manual" class="seletor-juntar-manual" aria-label="Resolução para baixar vídeo com áudio" disabled>
+          <option>Busque um vídeo para ver as resoluções</option>
+        </select>
+        <button class="btn-juntar" id="btn-juntar-auto-manual" type="button" disabled>BAIXAR VÍDEO + ÁUDIO NA RESOLUÇÃO ESCOLHIDA</button>
+        <div class="progresso" id="prog-auto-manual"><div class="barra-prog"></div></div>
+        <div class="progresso-texto" id="prog-auto-manual-texto"></div>
+        <div class="status" id="status-auto-manual" role="status" aria-live="polite"></div>
+
+        <h3 class="titulo-juncao-manual">Ou junte arquivos já baixados</h3>
+        <button class="btn-juntar btn-juntar-secundario" id="btn-juntar-manual" type="button">JUNTAR OS ARQUIVOS SELECIONADOS</button>
+        <div class="progresso" id="prog-manual"><div class="barra-prog"></div></div>
+        <div class="progresso-texto" id="prog-manual-texto"></div>
+        <div class="status" id="status-manual" role="status" aria-live="polite"></div>
+
+        <p class="nota-juncao">Funciona melhor com vídeo MP4 (H.264) + áudio M4A (AAC): a junção é instantânea, sem recodificar e sem perder qualidade. Vídeo WebM (VP9) + áudio Opus também é aceito — se o MP4 não aceitar as faixas como estão, só o áudio é convertido para AAC. Arquivos muito grandes (acima de ~500&nbsp;MB somados) podem estourar a memória do navegador.</p>
+      </section>
+
+      <section class="recursos" aria-label="Recursos disponíveis">
+        <article class="recurso">
+          <div class="icone" aria-hidden="true">🎬</div>
+          <h3>Vídeo em várias qualidades</h3>
+          <p>De 144p até a maior resolução disponível do vídeo, em MP4 (H.264) ou WebM (VP9), com o tamanho do arquivo antes de baixar.</p>
+        </article>
+        <article class="recurso">
+          <div class="icone" aria-hidden="true">🎵</div>
+          <h3>Só o áudio</h3>
+          <p>Baixe apenas a faixa de áudio em M4A ou WebM (Opus), ideal para músicas, podcasts e aulas.</p>
+        </article>
+        <article class="recurso">
+          <div class="icone" aria-hidden="true">💬</div>
+          <h3>Legendas</h3>
+          <p>Legendas disponíveis no vídeo em VTT, convertidas na hora para SRT ou texto puro (TXT).</p>
+        </article>
+        <article class="recurso">
+          <div class="icone" aria-hidden="true">🔀</div>
+          <h3>Juntar áudio + vídeo</h3>
+          <p>Baixe vídeo e áudio já juntados num MP4 com som, ou junte aqui os arquivos que você baixou separados — tudo no navegador, sem recodificar.</p>
+        </article>
+        <article class="recurso">
+          <div class="icone" aria-hidden="true">🖼️</div>
+          <h3>Miniatura</h3>
+          <p>Baixe a imagem de capa do vídeo na maior resolução disponível.</p>
+        </article>
+      </section>
+
+      <section class="secao" id="como-funciona" aria-labelledby="titulo-como-funciona">
+        <h2 id="titulo-como-funciona">Como baixar um vídeo do YouTube</h2>
+        <ol>
+          <li>Copie o link do vídeo no YouTube (barra de endereço, botão Compartilhar ou link de Shorts).</li>
+          <li>Cole o link no campo acima e clique em <strong>BAIXAR</strong>.</li>
+          <li>Escolha a qualidade/formato na lista e clique em <strong>Download</strong> — ou use <strong>“Baixar vídeo + áudio juntos”</strong> para receber um único MP4 já com som.</li>
+          <li>Se preferir baixar as faixas separadas, junte depois na seção <a href="#juntar">Juntar áudio com vídeo já baixados</a>: selecione os dois arquivos e a página monta o MP4 final no seu navegador.</li>
+          <li>O arquivo abre direto da fonte: se o navegador começar a reproduzir em vez de baixar, clique com o botão direito no vídeo (ou no botão) e escolha <em>“Salvar vídeo como…”</em>.</li>
+        </ol>
+        <p class="texto-explicativo">Esta página é 100% estática (GitHub Pages): não há servidor nosso no meio. A lista de formatos é resolvida no seu navegador por meio de instâncias públicas do <a href="https://invidious.io" target="_blank" rel="noopener">Invidious</a>, e os arquivos vêm direto dos servidores do YouTube.</p>
+      </section>
+
+      <section class="secao" id="limitacoes" aria-labelledby="titulo-limitacoes">
+        <h2 id="titulo-limitacoes">Limitações desta versão</h2>
+        <ul>
+          <li><strong>Vídeo e áudio vêm separados na fonte:</strong> o YouTube entrega as qualidades altas em faixas separadas, então os arquivos de vídeo listados <strong>não têm som</strong>. Para resolver, use o botão <strong>“Baixar vídeo + áudio juntos (MP4 com som)”</strong> — a página baixa as duas faixas e junta no seu navegador — ou baixe separado e junte na seção <a href="#juntar">Juntar áudio com vídeo já baixados</a>.</li>
+          <li><strong>Juntar consome memória e um download extra:</strong> na primeira junção, o navegador baixa o juntador ffmpeg.wasm (~32&nbsp;MB, fica em cache). As faixas ficam na memória durante a junção, então vídeos muito longos/em 4K (acima de ~500&nbsp;MB somados) podem falhar — nesses casos, escolha uma qualidade menor ou use a versão completa no espaço do Muse.</li>
+          <li><strong>Links diretos:</strong> o download avulso abre o arquivo na fonte; alguns navegadores reproduzem em vez de salvar (use “Salvar vídeo como…”). Já o botão de juntar baixa as faixas pela instância pública e entrega o MP4 final como arquivo.</li>
+          <li><strong>Dependência de instâncias públicas:</strong> se a instância usada estiver fora do ar ou o vídeo for privado, com restrição de idade ou uma live em andamento, a busca pode falhar. A página tenta outras instâncias automaticamente.</li>
+          <li><strong>Sem limite de tamanho imposto aqui</strong>, mas arquivos muito grandes (4K) podem demorar e falhar conforme a sua conexão.</li>
+          <li>O histórico fica salvo só neste navegador (localStorage) e guarda apenas título e link, não os arquivos.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      Ferramenta para uso pessoal. Baixe apenas conteúdo próprio ou com autorização do detentor dos direitos, respeitando os Termos de Serviço do YouTube e a legislação de direitos autorais.
+    </footer>
+
+    <script src="app.js" defer></script>
+  </body>
 </html>
 
 
