@@ -95,7 +95,24 @@
   .hist-item .quando{color:var(--cinza);font-size:.82rem}
   .hist-item button{background:none;border:1px solid var(--borda);border-radius:6px;padding:5px 12px;cursor:pointer}
   .hist-item button:hover{border-color:var(--azul);color:var(--azul)}
+  .juntar-linha{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
+  .juntar-linha select{flex:1 1 260px;padding:12px 14px;font-size:1rem;border:2px solid var(--borda);
+    border-radius:8px;background:#fff;outline:none}
+  .juntar-linha select:focus{border-color:var(--azul)}
+  .btn-juntar{background:var(--azul);color:#fff;border:none;cursor:pointer;padding:13px 26px;
+    font-size:1rem;font-weight:700;border-radius:8px;transition:background .15s;white-space:nowrap}
+  .btn-juntar:hover{background:var(--azul-escuro)}
+  .btn-juntar:disabled{background:#9ecbff;cursor:wait}
+  .arquivos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+  .arquivo{border:2px dashed var(--borda);border-radius:8px;padding:16px;background:#fbfcfd}
+  .arquivo label{display:block;font-weight:600;margin-bottom:8px}
+  .arquivo input{width:100%;font-size:.92rem}
+  .arquivo .nome{color:var(--cinza);font-size:.85rem;margin-top:8px;word-break:break-all}
+  .progresso{display:none;margin-top:14px;background:#e9ecef;border-radius:20px;height:14px;overflow:hidden}
+  .progresso .barra-prog{height:100%;width:0;background:var(--azul);border-radius:20px;transition:width .25s}
+  .progresso-texto{font-size:.88rem;color:var(--cinza);margin-top:6px;min-height:1.2em}
   footer{text-align:center;color:var(--cinza);font-size:.87rem;padding:26px 20px 40px;max-width:820px;margin:0 auto}
+  @media(max-width:640px){.arquivos{grid-template-columns:1fr}.btn-juntar{width:100%}}
   @media(max-width:640px){
     .btn-baixar{width:100%}
     .video-info img{width:100%}
@@ -110,6 +127,7 @@
     <div class="logo"><span class="play">▶</span> BaixaVídeo <span style="font-weight:400;opacity:.85">YouTube</span></div>
     <nav>
       <a href="#baixar">Baixar</a>
+      <a href="#juntar">Juntar áudio + vídeo</a>
       <a href="#como-funciona">Como funciona</a>
       <a href="#limitacoes">Limitações</a>
     </nav>
@@ -148,6 +166,28 @@
     <p style="margin-top:12px"><button id="hist-limpar" style="background:none;border:1px solid var(--borda);border-radius:6px;padding:6px 14px;cursor:pointer">Limpar histórico</button></p>
   </section>
 
+  <section class="secao" id="juntar">
+    <h2>Juntar áudio com vídeo já baixados</h2>
+    <p>Baixou o vídeo (sem som) e o áudio separados? Selecione os dois arquivos aqui e a página junta os dois <strong>no seu navegador</strong>, sem enviar nada para servidor nenhum, gerando um único MP4 com som. Na primeira vez, o juntador (ffmpeg.wasm, ~32&nbsp;MB) é baixado de um CDN público e fica em cache.</p>
+    <div class="arquivos">
+      <div class="arquivo">
+        <label for="arq-video">🎬 Arquivo de vídeo (sem áudio)</label>
+        <input type="file" id="arq-video" accept="video/*,.mp4,.webm,.mkv,.mov">
+        <div class="nome" id="nome-video">Nenhum arquivo selecionado</div>
+      </div>
+      <div class="arquivo">
+        <label for="arq-audio">🎵 Arquivo de áudio</label>
+        <input type="file" id="arq-audio" accept="audio/*,.m4a,.webm,.mp3,.opus,.ogg,.wav">
+        <div class="nome" id="nome-audio">Nenhum arquivo selecionado</div>
+      </div>
+    </div>
+    <button class="btn-juntar" id="btn-juntar-manual">JUNTAR E BAIXAR MP4 COM SOM</button>
+    <div class="progresso" id="prog-manual"><div class="barra-prog"></div></div>
+    <div class="progresso-texto" id="prog-manual-texto"></div>
+    <div class="status" id="status-manual" role="status"></div>
+    <p style="margin-top:10px;font-size:.9rem;color:var(--cinza)">Funciona melhor com vídeo MP4 (H.264) + áudio M4A (AAC): a junção é instantânea, sem recodificar e sem perder qualidade. Vídeo WebM (VP9) + áudio Opus também é aceito — se o MP4 não aceitar as faixas como estão, só o áudio é convertido para AAC. Arquivos muito grandes (acima de ~500&nbsp;MB somados) podem estourar a memória do navegador.</p>
+  </section>
+
   <section class="recursos">
     <div class="recurso"><div class="icone">🎬</div><h3>Vídeo em várias qualidades</h3>
       <p>De 144p até a maior resolução disponível do vídeo, em MP4 (H.264) ou WebM (VP9), com o tamanho do arquivo antes de baixar.</p></div>
@@ -155,6 +195,8 @@
       <p>Baixe apenas a faixa de áudio em M4A ou WebM (Opus), ideal para músicas, podcasts e aulas.</p></div>
     <div class="recurso"><div class="icone">💬</div><h3>Legendas</h3>
       <p>Legendas disponíveis no vídeo em VTT, convertidas na hora para SRT ou texto puro (TXT).</p></div>
+    <div class="recurso"><div class="icone">🔀</div><h3>Juntar áudio + vídeo</h3>
+      <p>Baixe vídeo e áudio já juntados num MP4 com som, ou junte aqui os arquivos que você baixou separados — tudo no navegador, sem recodificar.</p></div>
     <div class="recurso"><div class="icone">🖼️</div><h3>Miniatura</h3>
       <p>Baixe a imagem de capa do vídeo na maior resolução disponível.</p></div>
   </section>
@@ -164,7 +206,8 @@
     <ol>
       <li>Copie o link do vídeo no YouTube (barra de endereço, botão Compartilhar ou link de Shorts).</li>
       <li>Cole o link no campo acima e clique em <strong>BAIXAR</strong>.</li>
-      <li>Escolha a qualidade/formato na lista e clique em <strong>Download</strong>.</li>
+      <li>Escolha a qualidade/formato na lista e clique em <strong>Download</strong> — ou use <strong>“Baixar vídeo + áudio juntos”</strong> para receber um único MP4 já com som.</li>
+      <li>Se preferir baixar as faixas separadas, junte depois na seção <a href="#juntar">Juntar áudio com vídeo já baixados</a>: selecione os dois arquivos e a página monta o MP4 final no seu navegador.</li>
       <li>O arquivo abre direto da fonte: se o navegador começar a reproduzir em vez de baixar, clique com o botão direito no vídeo (ou no botão) e escolha <em>“Salvar vídeo como…”</em>.</li>
     </ol>
     <p style="margin-top:10px">Esta página é 100% estática (GitHub Pages): não há servidor nosso no meio. A lista de formatos é resolvida no seu navegador por meio de instâncias públicas do <a href="https://invidious.io" target="_blank" rel="noopener">Invidious</a>, e os arquivos vêm direto dos servidores do YouTube.</p>
@@ -173,8 +216,9 @@
   <section class="secao" id="limitacoes">
     <h2>Limitações desta versão</h2>
     <ul>
-      <li><strong>Vídeo e áudio vêm separados:</strong> o YouTube entrega as qualidades altas em faixas separadas e, sem um servidor para juntar as duas, os arquivos de vídeo listados <strong>não têm som</strong> — baixe também o áudio, ou use um formato marcado <em>“com áudio”</em> quando ele existir. Para MP4 já com áudio em qualquer qualidade, use a versão completa no espaço do Muse.</li>
-      <li><strong>Links diretos:</strong> o download abre o arquivo na fonte; alguns navegadores reproduzem em vez de salvar (use “Salvar vídeo como…”).</li>
+      <li><strong>Vídeo e áudio vêm separados na fonte:</strong> o YouTube entrega as qualidades altas em faixas separadas, então os arquivos de vídeo listados <strong>não têm som</strong>. Para resolver, use o botão <strong>“Baixar vídeo + áudio juntos (MP4 com som)”</strong> — a página baixa as duas faixas e junta no seu navegador — ou baixe separado e junte na seção <a href="#juntar">Juntar áudio com vídeo já baixados</a>.</li>
+      <li><strong>Juntar consome memória e um download extra:</strong> na primeira junção, o navegador baixa o juntador ffmpeg.wasm (~32&nbsp;MB, fica em cache). As faixas ficam na memória durante a junção, então vídeos muito longos/em 4K (acima de ~500&nbsp;MB somados) podem falhar — nesses casos, escolha uma qualidade menor ou use a versão completa no espaço do Muse.</li>
+      <li><strong>Links diretos:</strong> o download avulso abre o arquivo na fonte; alguns navegadores reproduzem em vez de salvar (use “Salvar vídeo como…”). Já o botão de juntar baixa as faixas pela instância pública e entrega o MP4 final como arquivo.</li>
       <li><strong>Dependência de instâncias públicas:</strong> se a instância usada estiver fora do ar ou o vídeo for privado, com restrição de idade ou uma live em andamento, a busca pode falhar. A página tenta outras instâncias automaticamente.</li>
       <li><strong>Sem limite de tamanho imposto aqui</strong>, mas arquivos muito grandes (4K) podem demorar e falhar conforme a sua conexão.</li>
       <li>O histórico fica salvo só neste navegador (localStorage) e guarda apenas título e link, não os arquivos.</li>
@@ -317,6 +361,140 @@ function organizar(dados){
   return {progressivos, videos, audios};
 }
 
+/* ---------- juntar vídeo + áudio (ffmpeg.wasm, sob demanda) ---------- */
+// Pares preferidos para MP4: vídeo H.264 (mp4) + áudio AAC (m4a).
+function paresParaJuntar(dados){
+  const adapt = dados.adaptiveFormats || [];
+  const audiosM4a = adapt.filter(f => (f.type || "").startsWith("audio/mp4") && f.url)
+    .sort((a, b) => (Number(b.bitrate) || 0) - (Number(a.bitrate) || 0));
+  const audiosWebm = adapt.filter(f => (f.type || "").startsWith("audio/webm") && f.url)
+    .sort((a, b) => (Number(b.bitrate) || 0) - (Number(a.bitrate) || 0));
+  const audio = audiosM4a[0] || audiosWebm[0] || null;
+  if(!audio) return {opcoes: [], audio: null};
+  const videosMp4 = adapt.filter(f => (f.type || "").startsWith("video/mp4") && f.url && f.qualityLabel);
+  // 1 por qualidade, preferindo H.264 (avc1) a AV1
+  const mapa = new Map();
+  for(const f of videosMp4){
+    const atual = mapa.get(f.qualityLabel);
+    const pref = (x) => (x.type || "").includes("avc1") ? 1 : 0;
+    if(!atual || pref(f) > pref(atual)) mapa.set(f.qualityLabel, f);
+  }
+  const opcoes = [...mapa.values()]
+    .sort((a, b) => alturaDe(b.qualityLabel) - alturaDe(a.qualityLabel))
+    .map(f => ({rotulo: f.qualityLabel, codec: codecDe(f), video: f, audio,
+                tamanho: (Number(f.clen) || 0) + (Number(audio.clen) || 0)}));
+  return {opcoes, audio};
+}
+// As faixas vêm do googlevideo sem CORS; pelo domínio da instância
+// (/videoplayback?...&local=true) a resposta traz CORS e o fetch funciona.
+function urlProxy(base, url){
+  try{
+    const u = new URL(url);
+    return base + u.pathname + u.search + (u.search ? "&" : "?") + "local=true";
+  }catch(e){ return url; }
+}
+async function baixarFaixa(url, tamanhoEsperado, aoProgredir){
+  const r = await fetch(url);
+  if(!r.ok) throw new Error("HTTP " + r.status);
+  const total = Number(r.headers.get("content-length")) || Number(tamanhoEsperado) || 0;
+  if(!r.body || !r.body.getReader) return new Uint8Array(await r.arrayBuffer());
+  const leitor = r.body.getReader();
+  const pedacos = []; let recebido = 0;
+  for(;;){
+    const {done, value} = await leitor.read();
+    if(done) break;
+    pedacos.push(value); recebido += value.length;
+    if(aoProgredir) aoProgredir(recebido, total);
+  }
+  const tudo = new Uint8Array(recebido); let pos = 0;
+  for(const p of pedacos){ tudo.set(p, pos); pos += p.length; }
+  return tudo;
+}
+let ffmpegPronto = null;
+function carregarScript(src){
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = src; s.onload = resolve; s.onerror = () => reject(new Error("falha ao carregar " + src));
+    document.head.appendChild(s);
+  });
+}
+async function carregarFFmpeg(aoProgredir){
+  if(ffmpegPronto) return ffmpegPronto;
+  const cdns = ["https://cdn.jsdelivr.net/npm", "https://unpkg.com"];
+  let ultimoErro = null;
+  for(const cdn of cdns){
+    try{
+      if(aoProgredir) aoProgredir("Baixando o juntador (ffmpeg.wasm, ~32 MB na primeira vez)…");
+      if(!window.FFmpegWASM) await carregarScript(cdn + "/@ffmpeg/ffmpeg@0.12.15/dist/umd/ffmpeg.js");
+      if(!window.FFmpegUtil) await carregarScript(cdn + "/@ffmpeg/util@0.12.2/dist/umd/index.js");
+      const {FFmpeg} = window.FFmpegWASM;
+      const {toBlobURL} = window.FFmpegUtil;
+      const ffmpeg = new FFmpeg();
+      const nucleo = cdn + "/@ffmpeg/core@0.12.10/dist/umd";
+      await ffmpeg.load({
+        coreURL: await toBlobURL(nucleo + "/ffmpeg-core.js", "text/javascript"),
+        wasmURL: await toBlobURL(nucleo + "/ffmpeg-core.wasm", "application/wasm"),
+        classWorkerURL: await toBlobURL(cdn + "/@ffmpeg/ffmpeg@0.12.15/dist/umd/814.ffmpeg.js", "text/javascript"),
+      });
+      ffmpegPronto = ffmpeg;
+      return ffmpeg;
+    }catch(e){ ultimoErro = e; }
+  }
+  throw ultimoErro || new Error("não foi possível carregar o juntador");
+}
+// Junta sem recodificar; se o MP4 recusar as faixas (ex.: Opus), converte só
+// o áudio para AAC; último recurso: MKV com cópia das faixas.
+async function juntarFaixas(videoBytes, extVideo, audioBytes, extAudio, aoProgredir){
+  const ffmpeg = await carregarFFmpeg(aoProgredir);
+  const entradaV = "video." + (extVideo || "mp4");
+  const entradaA = "audio." + (extAudio || "m4a");
+  const aoProgresso = ({progress}) => {
+    if(aoProgredir && progress > 0 && progress <= 1)
+      aoProgredir("Juntando vídeo e áudio… " + Math.round(progress * 100) + "%", progress);
+  };
+  ffmpeg.on("progress", aoProgresso);
+  try{
+    await ffmpeg.writeFile(entradaV, videoBytes);
+    await ffmpeg.writeFile(entradaA, audioBytes);
+    const tentativas = [
+      {saida: "junto.mp4", tipo: "video/mp4", ext: "mp4",
+       args: ["-i", entradaV, "-i", entradaA, "-c", "copy", "-movflags", "+faststart", "junto.mp4"]},
+      {saida: "junto.mp4", tipo: "video/mp4", ext: "mp4",
+       args: ["-i", entradaV, "-i", entradaA, "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
+              "-movflags", "+faststart", "junto.mp4"]},
+      {saida: "junto.mkv", tipo: "video/x-matroska", ext: "mkv",
+       args: ["-i", entradaV, "-i", entradaA, "-c", "copy", "junto.mkv"]},
+    ];
+    let ultimoErro = null;
+    for(const t of tentativas){
+      try{
+        const codigo = await ffmpeg.exec(t.args);
+        if(codigo !== 0) throw new Error("ffmpeg retornou " + codigo);
+        const dados = await ffmpeg.readFile(t.saida);
+        if(!dados || !dados.length) throw new Error("arquivo final vazio");
+        return {blob: new Blob([dados], {type: t.tipo}), ext: t.ext};
+      }catch(e){ ultimoErro = e; }
+    }
+    throw ultimoErro || new Error("a junção falhou");
+  }finally{
+    ffmpeg.off("progress", aoProgresso);
+    for(const nome of [entradaV, entradaA, "junto.mp4", "junto.mkv"]){
+      try{ await ffmpeg.deleteFile(nome); }catch(e){}
+    }
+  }
+}
+function mostrarProgresso(prefixo, texto, fracao){
+  const caixa = $("#prog-" + prefixo), barra = caixa.querySelector(".barra-prog");
+  caixa.style.display = "block";
+  barra.style.width = fracao == null ? "100%" : Math.min(100, Math.round(fracao * 100)) + "%";
+  $("#prog-" + prefixo + "-texto").textContent = texto || "";
+}
+function esconderProgresso(prefixo){
+  $("#prog-" + prefixo).style.display = "none";
+  $("#prog-" + prefixo + "-texto").textContent = "";
+}
+const LIMITE_JUNTAR = 500 * 1024 * 1024; // memória do navegador
+
 /* ---------- legendas: VTT -> SRT / TXT ---------- */
 function vttParaSrt(vtt){
   return vtt.replace(/^WEBVTT.*\n/, "")
@@ -399,7 +577,21 @@ function renderResultado(dados, base, id){
     '<a href="https://www.youtube.com/watch?v=' + esc(id) + '" target="_blank" rel="noopener">ver no YouTube</a>';
 
   const {progressivos, videos, audios} = organizar(dados);
+  const pares = paresParaJuntar(dados);
+  videoAtual.pares = pares.opcoes;
   let html = "";
+  if(pares.opcoes.length){
+    const opcoesHtml = pares.opcoes.map((p, i) =>
+      '<option value="' + i + '">' + esc(p.rotulo) + " MP4" + (p.codec ? " (" + esc(p.codec) + ")" : "") +
+      " + áudio " + (pares.audio.container || "m4a").toUpperCase() +
+      (p.tamanho ? " · ~" + fmtBytes(p.tamanho) : "") + "</option>").join("");
+    html += '<div class="grupo"><h3>Vídeo + áudio juntos (MP4 com som)</h3>' +
+      '<p class="nota">A página baixa as duas faixas e junta no seu navegador, sem recodificar. Na primeira vez baixa também o juntador (~32 MB, fica em cache).</p>' +
+      '<div class="juntar-linha"><select id="sel-juntar" aria-label="Qualidade do MP4 com som">' + opcoesHtml + "</select>" +
+      '<button class="btn-juntar" id="btn-juntar-auto">BAIXAR VÍDEO + ÁUDIO JUNTOS</button></div>' +
+      '<div class="progresso" id="prog-auto"><div class="barra-prog"></div></div>' +
+      '<div class="progresso-texto" id="prog-auto-texto"></div></div>';
+  }
   if(progressivos.length){
     html += tabelaFormatos(progressivos, "Vídeo com áudio (pronto para baixar)");
   }
@@ -442,6 +634,8 @@ function renderResultado(dados, base, id){
     btn.addEventListener("click", () => baixarLegenda(Number(btn.dataset.legenda), btn.dataset.formato)));
   const btnThumb = $("#btn-thumb");
   if(btnThumb) btnThumb.addEventListener("click", baixarMiniatura);
+  const btnJuntar = $("#btn-juntar-auto");
+  if(btnJuntar) btnJuntar.addEventListener("click", baixarJunto);
 
   salvarHistorico({id, titulo: dados.title || id, thumb: thumb ? thumb.url : "",
     url: "https://www.youtube.com/watch?v=" + id, quando: Date.now()});
@@ -480,6 +674,95 @@ async function baixarMiniatura(){
     window.open(thumb.url, "_blank", "noopener");
   }
 }
+
+async function baixarJunto(){
+  if(!videoAtual || !videoAtual.pares) return;
+  const par = videoAtual.pares[Number($("#sel-juntar").value)] || videoAtual.pares[0];
+  if(!par) return;
+  if(par.tamanho && par.tamanho > LIMITE_JUNTAR){
+    mostrarStatus("aviso", "Esse par soma ~" + fmtBytes(par.tamanho) + ", acima do limite seguro de ~500 MB para juntar no navegador (memória). Escolha uma qualidade menor, ou baixe as faixas separadas.");
+    return;
+  }
+  const btn = $("#btn-juntar-auto");
+  btn.disabled = true;
+  try{
+    const totalV = Number(par.video.clen) || 0, totalA = Number(par.audio.clen) || 0;
+    const total = totalV + totalA;
+    mostrarProgresso("auto", "Baixando a faixa de vídeo…", 0);
+    const videoBytes = await baixarFaixa(urlProxy(videoAtual.base, par.video.url), totalV,
+      (recebido, tot) => mostrarProgresso("auto",
+        "Baixando vídeo… " + fmtBytes(recebido) + (tot ? " de " + fmtBytes(tot) : ""),
+        total ? recebido / total * 0.8 : null));
+    mostrarProgresso("auto", "Baixando a faixa de áudio…", total ? totalV / total * 0.8 : null);
+    const audioBytes = await baixarFaixa(urlProxy(videoAtual.base, par.audio.url), totalA,
+      (recebido, tot) => mostrarProgresso("auto",
+        "Baixando áudio… " + fmtBytes(recebido) + (tot ? " de " + fmtBytes(tot) : ""),
+        total ? (totalV + recebido) / total * 0.8 : null));
+    const {blob, ext} = await juntarFaixas(videoBytes, "mp4", audioBytes,
+      par.audio.container || "m4a",
+      (texto, fracao) => mostrarProgresso("auto", texto, fracao == null ? 0.85 : 0.8 + fracao * 0.2));
+    baixarBlob(blob, nomeArquivo(videoAtual.dados.title + " (" + par.rotulo + " com áudio)", ext));
+    mostrarProgresso("auto", "Pronto! MP4 com som baixado (" + fmtBytes(blob.size) + ").", 1);
+    esconderStatus();
+  }catch(e){
+    esconderProgresso("auto");
+    mostrarStatus("erro",
+      "Não consegui baixar e juntar as faixas agora (" + esc(e.message || e) + "). " +
+      "A instância pública pode estar fora do ar ou bloqueando o download. " +
+      "Alternativa: baixe o vídeo e o áudio separados nas listas abaixo e junte na seção " +
+      '<a href="#juntar">Juntar áudio com vídeo já baixados</a>.');
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+/* ---------- juntar arquivos já baixados (manual) ---------- */
+function extensaoDe(nome, padrao){
+  const m = String(nome || "").toLowerCase().match(/\.([a-z0-9]{2,4})$/);
+  return m ? m[1] : padrao;
+}
+function atualizarNomeArquivo(input, rotulo){
+  const arq = input.files && input.files[0];
+  $(rotulo).textContent = arq ? arq.name + " · " + fmtBytes(arq.size) : "Nenhum arquivo selecionado";
+}
+$("#arq-video").addEventListener("change", (e) => atualizarNomeArquivo(e.target, "#nome-video"));
+$("#arq-audio").addEventListener("change", (e) => atualizarNomeArquivo(e.target, "#nome-audio"));
+$("#btn-juntar-manual").addEventListener("click", async () => {
+  const arqVideo = $("#arq-video").files[0];
+  const arqAudio = $("#arq-audio").files[0];
+  const status = $("#status-manual");
+  const mostrar = (tipo, html) => { status.className = "status " + tipo; status.innerHTML = html; };
+  if(!arqVideo || !arqAudio){
+    mostrar("aviso", "Selecione os dois arquivos: o de vídeo (sem som) e o de áudio.");
+    return;
+  }
+  if(arqVideo.size + arqAudio.size > LIMITE_JUNTAR){
+    mostrar("aviso", "Os arquivos somam " + fmtBytes(arqVideo.size + arqAudio.size) +
+      ", acima do limite seguro de ~500 MB para juntar no navegador (memória). Tente uma qualidade menor.");
+    return;
+  }
+  const btn = $("#btn-juntar-manual");
+  btn.disabled = true;
+  status.className = "status"; status.innerHTML = "";
+  try{
+    mostrarProgresso("manual", "Lendo os arquivos…", 0.05);
+    const videoBytes = new Uint8Array(await arqVideo.arrayBuffer());
+    const audioBytes = new Uint8Array(await arqAudio.arrayBuffer());
+    const {blob, ext} = await juntarFaixas(videoBytes, extensaoDe(arqVideo.name, "mp4"),
+      audioBytes, extensaoDe(arqAudio.name, "m4a"),
+      (texto, fracao) => mostrarProgresso("manual", texto, fracao == null ? 0.15 : 0.15 + fracao * 0.85));
+    const baseNome = arqVideo.name.replace(/\.[^.]+$/, "") + " (com áudio)";
+    baixarBlob(blob, nomeArquivo(baseNome, ext));
+    mostrarProgresso("manual", "Pronto! Arquivo juntado baixado (" + fmtBytes(blob.size) + ").", 1);
+  }catch(e){
+    esconderProgresso("manual");
+    mostrar("erro", "Não consegui juntar esses arquivos (" + esc(e.message || e) + "). " +
+      "Confira se o primeiro é mesmo o vídeo e o segundo é o áudio do mesmo vídeo. " +
+      "O par mais confiável é vídeo MP4 (H.264) + áudio M4A (AAC).");
+  }finally{
+    btn.disabled = false;
+  }
+});
 
 $("#form").addEventListener("submit", async (ev) => {
   ev.preventDefault();
